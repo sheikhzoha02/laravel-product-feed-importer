@@ -1,65 +1,82 @@
-# Data Feed
-The task was to create a command-line program that processes an XML file and pushes the data to a chosen database. This has been achieved by developing a Laravel Command capable of handling various file formats (XML, CSV, JSON, and DOCX), with the flexibility to easily add more formats. The processed data is then pushed to the specified database. The program is designed to be flexible enough to load half of the data from one file format and the other half from another format, for example, half from a CSV file and half from an XML file, without creating duplicate records. Errors are logged in the Laravel log files, and the task is tested using test cases that identify potential issues when running the command with different file formats.
+# Laravel Product Feed Importer
 
-## Prerequisites
-The command-line program was developed and tested using the following versions:
-- PHP: 8.3.8
-- Laravel Framework: 11.11.1
-- PostgreSQL: 16.1
-- Change .env.example file to .env and generate the app key using the following command:
+A Laravel command-line importer that reads product feeds and loads them into a database.
 
-```sh
+Supported file formats:
+
+- XML
+- CSV
+- JSON
+- DOCX
+
+Supported databases:
+
+- PostgreSQL (default)
+- MySQL
+- SQLite
+
+The importer can load part of a catalog from one format and the rest from another format. Duplicate SKUs are rejected, invalid rows are skipped, and errors are written to the Laravel log.
+
+## Notes
+
+| Note | Topic |
+|---|---|
+| [`notes/01-overview.md`](notes/01-overview.md) | What the importer does and how the pieces fit |
+| [`notes/02-parsers-and-import-flow.md`](notes/02-parsers-and-import-flow.md) | File parsers, validation, and insert rules |
+| [`notes/03-setup-and-run.md`](notes/03-setup-and-run.md) | Local setup, commands, and tests |
+
+## Quick start
+
+```bash
+cp .env.example .env
 php artisan key:generate
+composer install
+php artisan migrate
+php artisan add:products data_files/feed.xml
 ```
 
-## Essential Files
-- Command-line Program: '/app/Console/Commands/AddProductsCommand.php'
-- Parsers: './/app/Parsers/*.php'
-- Migration: '/database/migrations/2024_06_22_011258_create_products_table.php'
-- Test Cases: '/tests/Feature/AddProductsCommandTest.php'
-- Logs: '/storage/logs/*.log'
-- Data Files: '/data_files/'
-- Test Files: '/tests/files/'
+Default database is PostgreSQL. To use SQLite:
 
-## Commands
-- Migration: php artisan migrate
-- Add Products Command: php artisan add:products {file} {dbType=pgsql}
-- Test Case: php artisan test --filter=ProcessDataCommandTest
-
-**Note:** The program is configurable, allowing you to easily add more file formats and different databases. The default database is set to 'PostgreSQL', so you can omit the dbtype parameter when running the command. The final command can be written as: 
-
-```sh
-php artisan add:products data_files/feed.xml 
-```
-Different database (e.g., 'SQLite'), you can run:
-
-```sh
+```bash
 php artisan add:products data_files/feed.xml sqlite
 ```
-## Constraints
-- Entity ID: Primary Key
-- SKU: Unique Key
-- Name: Not nullable
-- Created_AT: Track the creation time of product
-- Updated_AT: Track the updation time of product
+
+## Main files
+
+| Path | Role |
+|---|---|
+| `app/Console/Commands/AddProductsCommand.php` | CLI command `add:products` |
+| `app/Parsers/` | Format-specific parsers and factory |
+| `database/migrations/2024_06_22_011258_create_products_table.php` | Products table |
+| `data_files/` | Sample feeds |
+| `tests/Feature/AddProductsCommandTest.php` | Command tests |
+| `tests/files/` | Test feeds |
+
+## Product rules
+
+- `entity_id` is the primary key
+- `sku` is unique
+- `name` is required
+- `created_at` and `updated_at` are stored on insert
 
 ## Screenshots
-Data is entered into the 'products' table in the 'PostgreSQL' database
+
+Products loaded into PostgreSQL:
 
 ![Database](images/database.png)
 
-Successful entry of the data using command-line program
+Successful command output:
 
-![Database](images/succesful_entries.png)
+![Successful entries](images/succesful_entries.png)
 
-Duplicate entry error when SKU is already present
+Duplicate SKU error:
 
-![Database](images/duplicate_entry.png)
+![Duplicate entry](images/duplicate_entry.png)
 
-Execution of the test cases
+Test run:
 
-![Database](images/testcases.png)
+![Test cases](images/testcases.png)
 
-Log file
+Log file:
 
-![Database](images/logs.png)
+![Logs](images/logs.png)

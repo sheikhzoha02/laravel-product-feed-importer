@@ -1,7 +1,7 @@
 {
-    "name": "laravel/laravel",
+    "name": "zoha/laravel-product-feed-importer",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Laravel command-line importer for XML, CSV, JSON, and DOCX product feeds.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
