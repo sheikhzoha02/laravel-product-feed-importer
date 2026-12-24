@@ -5,9 +5,9 @@
 - PHP 8.2 or later
 - Composer
 - PostgreSQL, MySQL, or SQLite
-- Laravel 11
+- Laravel 12
 
-The project was originally run with PHP 8.3, Laravel 11.11, and PostgreSQL 16.
+The project currently uses Laravel 12 and Vite 6. It was originally run with PHP 8.3, Laravel 11.11, and PostgreSQL 16.
 
 ## Setup
 
